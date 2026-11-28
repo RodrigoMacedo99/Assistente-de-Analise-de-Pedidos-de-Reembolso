@@ -6,11 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test:
+  qualidade:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ML_agente_reembolso
     steps:
       - uses: actions/checkout@v4
 
@@ -18,15 +15,10 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Instalar dependências (versões do uv.lock)
+        working-directory: ML_agente_reembolso
         run: uv sync --locked
 
-      - name: Verificar formatação e estilo (Ruff)
-        run: |
-          uv run ruff format --check .
-          uv run ruff check .
-
-      - name: Verificar tipos (mypy estrito)
-        run: uv run mypy
-
-      - name: Rodar testes (sem chamar o Gemini)
-        run: uv run pytest
+      # Mesmos hooks do pre-commit: formatação, lint, mypy estrito e testes.
+      # Não chama o Gemini: não usa chave nem cota.
+      - name: Rodar pre-commit em todos os arquivos
+        run: uv run --project ML_agente_reembolso pre-commit run --all-files --show-diff-on-failure
