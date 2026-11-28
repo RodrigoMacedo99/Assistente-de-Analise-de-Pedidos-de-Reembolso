@@ -8,7 +8,6 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
-    StrictBool,
     StrictInt,
     StrictStr,
     ValidationError,
@@ -48,29 +47,15 @@ class _PolicyModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class ArrependimentoPolicy(_PolicyModel):
-    online_dias: PositiveDays
-    loja_fisica_dias: PositiveDays
-    loja_fisica_exige_embalagem_original: StrictBool
-
-
-class DefeitoPolicy(_PolicyModel):
-    prazo_reparo_dias: PositiveDays
-
-
 class CategoriaPolicy(_PolicyModel):
-    garantia_total_dias: PositiveDays
     teto_aprovacao_automatica: Money
 
 
 class Policy(_PolicyModel):
     versao: NonEmptyString
-    arrependimento: ArrependimentoPolicy
-    defeito: DefeitoPolicy
+    prazo_dias: PositiveDays
     categorias: dict[StrictStr, CategoriaPolicy] = Field(min_length=1)
     valor_maximo_reembolsavel: Money
-    produtos_essenciais: list[NonEmptyString] = Field(min_length=1)
-    condicoes_excluidas: list[NonEmptyString] = Field(min_length=1)
 
     @model_validator(mode="after")
     def validate_category_limits(self) -> Self:
