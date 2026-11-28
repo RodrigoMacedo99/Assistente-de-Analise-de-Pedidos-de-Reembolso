@@ -9,6 +9,13 @@ from pathlib import Path
 from typing import Any
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+PEDIDOS_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "ml_skills_reembolso"
+    / "dados"
+    / "pedidos.json"
+)
 
 RESULTADOS_VALIDOS = {"aprovado", "recusado", "revisao_humana", "erro"}
 MOTIVOS_VALIDOS = {
@@ -33,7 +40,8 @@ def _casos() -> list[dict[str, Any]]:
 
 
 def _pedidos_por_id() -> dict[str, dict[str, Any]]:
-    pedidos: list[dict[str, Any]] = _carregar("pedidos.json")["pedidos"]
+    dados: dict[str, Any] = json.loads(PEDIDOS_PATH.read_text(encoding="utf-8"))
+    pedidos: list[dict[str, Any]] = dados["pedidos"]
     return {pedido["id"]: pedido for pedido in pedidos}
 
 

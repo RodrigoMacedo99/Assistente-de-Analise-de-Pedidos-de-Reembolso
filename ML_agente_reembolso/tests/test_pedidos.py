@@ -11,7 +11,13 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures"
+PEDIDOS_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "ml_skills_reembolso"
+    / "dados"
+    / "pedidos.json"
+)
 
 CAMPOS_OBRIGATORIOS = {
     "id",
@@ -26,9 +32,7 @@ VALOR_REGEX = re.compile(r"^\d+\.\d{2}$")
 
 
 def _pedidos() -> list[dict[str, Any]]:
-    dados: dict[str, Any] = json.loads(
-        (FIXTURES / "pedidos.json").read_text(encoding="utf-8")
-    )
+    dados: dict[str, Any] = json.loads(PEDIDOS_PATH.read_text(encoding="utf-8"))
     pedidos: list[dict[str, Any]] = dados["pedidos"]
     return pedidos
 

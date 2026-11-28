@@ -5,6 +5,7 @@ description = "Base de projeto para machine learning e agentes de IA"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.0",
     "httpx>=0.28.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
@@ -15,10 +16,12 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "torch>=2.15.0",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
 ml-skills-reembolso = "ml_skills_reembolso.main:main"
+reembolso-api = "ml_skills_reembolso.api.servidor:main"
 
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
