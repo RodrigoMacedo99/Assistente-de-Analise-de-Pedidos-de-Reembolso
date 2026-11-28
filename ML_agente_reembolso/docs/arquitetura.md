@@ -11,7 +11,7 @@ Cada pasta responde a uma pergunta. Dependências apontam sempre para dentro: `d
 src/ml_skills_reembolso/
 ├── dominio/   # regras de negócio puras: sem FastAPI, sem HTTP, sem LangChain
 │   ├── entidades.py    # Pedido, Politica, Decisao (dataclass frozen), Resultado, Motivo
-│   ├── motor.py        # avaliar(pedido, politica, hoje) -> Decisao (determinístico)
+│   ├── motor.py        # avaliar(pedido, politica) -> Decisao (determinístico, sem relógio: prazo usa a data da solicitação)
 │   └── erros.py        # hierarquia de exceções do projeto
 ├── agente/    # orquestração: consulta, decide, confere, registra
 │   ├── portas.py       # Protocol PedidoRepositorio e Protocol PropostaModelo
@@ -50,7 +50,7 @@ motor: só valida, armazena e responde.
 | Classe / função | Papel | Onde |
 |---|---|---|
 | `Pedido`, `Politica`, `Decisao` | Valores imutáveis (`@dataclass(frozen=True)`). `valor` é `Decimal`, nunca `float`. | `dominio/entidades.py` |
-| `Motor.avaliar` | Função pura. Recebe `hoje` como parâmetro (relógio injetado, RNF03). Devolve a lista completa de motivos (RF09). | `dominio/motor.py` |
+| `avaliar` | Função pura, sem relógio: o prazo (RF04) é contado entre a entrega e a data da solicitação, que já está no pedido. Devolve a lista completa de motivos (RF09). | `dominio/motor.py` |
 | `AgenteReembolso` | Consulta, avalia, confere com o modelo (se houver) e registra. Única porta de entrada do fluxo. | `agente/agente.py` |
 | `PedidoRepositorio` (Protocol) | Contrato que o agente usa para falar com a API. | `agente/portas.py` |
 | `ClienteApiHttp` | Implementa o contrato via HTTP. Troca de API = trocar a URL base (ADR-T04). | `dados/cliente_http.py` |
@@ -63,7 +63,7 @@ motor: só valida, armazena e responde.
 ```
 AgenteReembolso.processar(id, hoje)
   1. repositorio.buscar(id)            -> Pedido (ou PedidoInexistente / ApiIndisponivel / RespostaInvalida)
-  2. motor.avaliar(pedido, politica, hoje) -> Decisao de referência
+  2. motor.avaliar(pedido, politica) -> Decisao de referência
   3. [M5] modelo.propor(pedido)        -> Decisao proposta; se diferir da referência -> DivergenciaModelo, nada é registrado
   4. repositorio.registrar(decisao)    -> só ocorre se nenhuma exceção foi lançada
 ```
