@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ML_agente_reembolso
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar dependências (versões do uv.lock)
+        run: uv sync --locked
+
+      - name: Verificar formatação e estilo (Ruff)
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+
+      - name: Verificar tipos (mypy estrito)
+        run: uv run mypy
+
+      - name: Rodar testes (sem chamar o Gemini)
+        run: uv run pytest
