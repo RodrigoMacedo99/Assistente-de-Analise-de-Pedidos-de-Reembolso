@@ -37,6 +37,10 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-ra"
 
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
 [tool.ruff]
 line-length = 88
 target-version = "py312"

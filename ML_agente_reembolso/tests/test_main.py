@@ -1,7 +1,11 @@
+from pathlib import Path
+
+import pytest
+
 from ml_skills_reembolso.main import DEFAULT_POLICY_PATH, main
 
 
-def test_main_loads_default_policy(capsys):
+def test_main_loads_default_policy(capsys: pytest.CaptureFixture[str]) -> None:
     result = main([])
 
     captured = capsys.readouterr()
@@ -12,7 +16,9 @@ def test_main_loads_default_policy(capsys):
     assert captured.err == ""
 
 
-def test_main_returns_error_for_invalid_policy(tmp_path, capsys):
+def test_main_returns_error_for_invalid_policy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     invalid_policy = tmp_path / "politica.yaml"
     invalid_policy.write_text("versao: [invalido\n", encoding="utf-8")
 

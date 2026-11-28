@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = PROJECT_ROOT / "politica.yaml"
 
 
-def test_loads_current_policy_with_decimal_amounts():
+def test_loads_current_policy_with_decimal_amounts() -> None:
     policy = load_policy(POLICY_PATH)
 
     assert policy.versao == "0.1.0"
@@ -19,7 +19,7 @@ def test_loads_current_policy_with_decimal_amounts():
     )
 
 
-def test_missing_policy_file_has_clear_error(tmp_path):
+def test_missing_policy_file_has_clear_error(tmp_path: Path) -> None:
     missing_path = tmp_path / "politica.yaml"
 
     with pytest.raises(PolicyLoadError) as error:
@@ -29,7 +29,7 @@ def test_missing_policy_file_has_clear_error(tmp_path):
     assert str(missing_path) in str(error.value)
 
 
-def test_invalid_yaml_has_clear_error(tmp_path):
+def test_invalid_yaml_has_clear_error(tmp_path: Path) -> None:
     policy_path = tmp_path / "politica.yaml"
     policy_path.write_text("versao: [0.1.0\n", encoding="utf-8")
 
@@ -40,7 +40,7 @@ def test_invalid_yaml_has_clear_error(tmp_path):
     assert str(policy_path) in str(error.value)
 
 
-def test_missing_required_field_names_the_field(tmp_path):
+def test_missing_required_field_names_the_field(tmp_path: Path) -> None:
     policy_path = tmp_path / "politica.yaml"
     content = POLICY_PATH.read_text(encoding="utf-8")
     content = content.replace('valor_maximo_reembolsavel: "15000.00"\n', "")
@@ -52,7 +52,7 @@ def test_missing_required_field_names_the_field(tmp_path):
     assert "valor_maximo_reembolsavel" in str(error.value)
 
 
-def test_money_must_be_a_quoted_decimal_string(tmp_path):
+def test_money_must_be_a_quoted_decimal_string(tmp_path: Path) -> None:
     policy_path = tmp_path / "politica.yaml"
     content = POLICY_PATH.read_text(encoding="utf-8")
     content = content.replace(
@@ -69,7 +69,7 @@ def test_money_must_be_a_quoted_decimal_string(tmp_path):
     assert "texto decimal entre aspas" in str(error.value)
 
 
-def test_unknown_policy_field_is_rejected(tmp_path):
+def test_unknown_policy_field_is_rejected(tmp_path: Path) -> None:
     policy_path = tmp_path / "politica.yaml"
     content = POLICY_PATH.read_text(encoding="utf-8")
     policy_path.write_text(
@@ -83,7 +83,9 @@ def test_unknown_policy_field_is_rejected(tmp_path):
     assert "campo_desconhecido" in str(error.value)
 
 
-def test_category_auto_approval_limit_cannot_exceed_global_limit(tmp_path):
+def test_category_auto_approval_limit_cannot_exceed_global_limit(
+    tmp_path: Path,
+) -> None:
     policy_path = tmp_path / "politica.yaml"
     content = POLICY_PATH.read_text(encoding="utf-8")
     content = content.replace(
