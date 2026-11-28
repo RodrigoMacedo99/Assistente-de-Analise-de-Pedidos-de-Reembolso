@@ -57,6 +57,11 @@ policy = load_policy(Path("politica.yaml"))
 ```powershell
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy
 ```
 
 As dependências de desenvolvimento ficam no grupo `dev` do `pyproject.toml`.
+O mypy roda em modo estrito sobre `src/` e `tests/`.
+
+A integração contínua (`.github/workflows/ci.yml`) roda estes mesmos comandos a
+cada push e pull request. Ela nunca chama o Gemini: não usa chave nem cota.
