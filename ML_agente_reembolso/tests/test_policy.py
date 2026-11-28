@@ -19,6 +19,45 @@ def test_loads_current_policy_with_decimal_amounts() -> None:
     )
 
 
+def test_prazo_is_a_positive_integer_in_days(tmp_path: Path) -> None:
+    assert load_policy(POLICY_PATH).prazo_dias == 7
+
+    policy_path = tmp_path / "politica.yaml"
+    content = POLICY_PATH.read_text(encoding="utf-8")
+    policy_path.write_text(
+        content.replace("prazo_dias: 7", 'prazo_dias: "7"'), encoding="utf-8"
+    )
+
+    with pytest.raises(PolicyLoadError) as error:
+        load_policy(policy_path)
+
+    assert "prazo_dias" in str(error.value)
+
+
+def test_versao_is_required(tmp_path: Path) -> None:
+    policy_path = tmp_path / "politica.yaml"
+    content = POLICY_PATH.read_text(encoding="utf-8")
+    policy_path.write_text(content.replace('versao: "0.1.0"\n', ""), encoding="utf-8")
+
+    with pytest.raises(PolicyLoadError) as error:
+        load_policy(policy_path)
+
+    assert "versao" in str(error.value)
+
+
+def test_versao_cannot_be_empty(tmp_path: Path) -> None:
+    policy_path = tmp_path / "politica.yaml"
+    content = POLICY_PATH.read_text(encoding="utf-8")
+    policy_path.write_text(
+        content.replace('versao: "0.1.0"', 'versao: ""'), encoding="utf-8"
+    )
+
+    with pytest.raises(PolicyLoadError) as error:
+        load_policy(policy_path)
+
+    assert "versao" in str(error.value)
+
+
 def test_missing_policy_file_has_clear_error(tmp_path: Path) -> None:
     missing_path = tmp_path / "politica.yaml"
 
