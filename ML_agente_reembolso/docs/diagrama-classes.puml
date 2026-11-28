@@ -45,7 +45,7 @@ package "dominio" {
   }
 
   class Motor <<module>> {
-    +avaliar(pedido: Pedido, politica: Politica, hoje: date): Decisao
+    +avaliar(pedido: Pedido, politica: Politica): Decisao
   }
 
   Motor ..> Pedido

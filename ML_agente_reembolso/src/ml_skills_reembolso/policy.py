@@ -14,6 +14,8 @@ from pydantic import (
     model_validator,
 )
 
+from ml_skills_reembolso.dominio.entidades import Politica
+
 
 class PolicyLoadError(ValueError):
     """Raised when a policy file cannot be read or does not satisfy its schema."""
@@ -71,6 +73,19 @@ class Policy(_PolicyModel):
                 )
 
         return self
+
+
+def to_politica(policy: Policy) -> Politica:
+    """Converte a política validada (borda, Pydantic) no objeto do domínio."""
+    return Politica(
+        versao=policy.versao,
+        prazo_dias=policy.prazo_dias,
+        categorias={
+            nome: categoria.teto_aprovacao_automatica
+            for nome, categoria in policy.categorias.items()
+        },
+        valor_maximo_reembolsavel=policy.valor_maximo_reembolsavel,
+    )
 
 
 def load_policy(path: Path) -> Policy:
