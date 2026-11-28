@@ -15,6 +15,7 @@ from ml_skills_reembolso.policy import load_policy, to_politica
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = PROJECT_ROOT / "politica.yaml"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+PEDIDOS_PATH = PROJECT_ROOT / "src" / "ml_skills_reembolso" / "dados" / "pedidos.json"
 
 POLITICA: Politica = to_politica(load_policy(POLICY_PATH))
 
@@ -36,7 +37,8 @@ def _pedido(dado: dict[str, Any]) -> Pedido:
 
 
 def _pedidos_por_id() -> dict[str, Pedido]:
-    return {d["id"]: _pedido(d) for d in _carregar("pedidos.json")["pedidos"]}
+    dados: dict[str, Any] = json.loads(PEDIDOS_PATH.read_text(encoding="utf-8"))
+    return {d["id"]: _pedido(d) for d in dados["pedidos"]}
 
 
 CASOS_COM_DECISAO = [
