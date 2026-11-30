@@ -65,3 +65,22 @@ O mypy roda em modo estrito sobre `src/` e `tests/`.
 
 A integração contínua (`.github/workflows/ci.yml`) roda estes mesmos comandos a
 cada push e pull request. Ela nunca chama o Gemini: não usa chave nem cota.
+## Agente com Gemini (M5)
+
+O agente usa o Gemini para propor a decisão. O motor determinístico continua sendo a
+referência: se o modelo propõe outra coisa, nada é registrado.
+
+Crie o arquivo `.env` a partir do modelo, na raiz de `ML_agente_reembolso/`:
+
+```powershell
+copy .env.example .env
+```
+
+Preencha `GOOGLE_API_KEY` com a sua chave. O `.env` não vai para o Git.
+
+Os testes do Gemini usam um modelo fake e não gastam cota. O teste contra o modelo real
+só roda quando você define `RUN_LIVE_GEMINI=1`:
+
+```powershell
+$env:RUN_LIVE_GEMINI="1"; uv run pytest tests/test_gemini_real.py
+```

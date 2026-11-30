@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -25,10 +26,30 @@ CASOS: list[dict[str, Any]] = json.loads(
 CASOS_COM_REGISTRO = [c for c in CASOS if c["deve_registrar_decisao"]]
 
 
+def _ponte_para_api(api: TestClient) -> httpx.MockTransport:
+    # O TestClient atual usa httpx2 por baixo. A ponte devolve httpx.Response,
+    # o tipo que o cliente de produção espera.
+    def encaminhar(req: httpx.Request) -> httpx.Response:
+        resposta = api.request(
+            req.method,
+            str(req.url),
+            content=req.content,
+            headers=dict(req.headers),
+        )
+        return httpx.Response(
+            resposta.status_code,
+            content=resposta.content,
+            headers=dict(resposta.headers),
+        )
+
+    return httpx.MockTransport(encaminhar)
+
+
 def _agente() -> AgenteReembolso:
     # Cada agente recebe uma API nova, para não vazar estado entre testes.
     api = TestClient(create_app(Armazenamento.carregar()))
-    return AgenteReembolso(ClienteApiHttp("http://testserver", cliente=api), POLITICA)
+    http = httpx.Client(base_url="http://testserver", transport=_ponte_para_api(api))
+    return AgenteReembolso(ClienteApiHttp("http://testserver", cliente=http), POLITICA)
 
 
 @pytest.mark.parametrize(

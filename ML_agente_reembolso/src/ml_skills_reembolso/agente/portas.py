@@ -11,3 +11,9 @@ class PedidoRepositorio(Protocol):
     def buscar(self, pedido_id: str) -> Pedido: ...
 
     def registrar(self, decisao: Decisao) -> None: ...
+
+
+class PropostaModelo(Protocol):
+    """Proposta de decisão de um modelo. A referência continua sendo o motor."""
+
+    def propor(self, pedido: Pedido) -> Decisao: ...
