@@ -23,7 +23,7 @@ from ml_skills_reembolso.dominio.erros import ConfiguracaoAusente, ErroModelo
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CHAVE_ENV = "GOOGLE_API_KEY"
 MODELO_ENV = "GEMINI_MODEL"
-MODELO_PADRAO = "gemini-2.5-flash"
+MODELO_PADRAO = "gemini-3.5-flash-lite"
 TEMPO_LIMITE_MODELO = 10.0  # segundos por chamada
 TENTATIVAS_MODELO = 1
 
