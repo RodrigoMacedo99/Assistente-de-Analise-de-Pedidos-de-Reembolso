@@ -1,7 +1,7 @@
 {
   "pedidos": [
     {
-      "id": "PED-Q1-01",
+      "id": "1",
       "data_entrega": "2026-01-10",
       "categoria": "eletronicos",
       "valor": "1000.00",
@@ -9,7 +9,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-02",
+      "id": "2",
       "data_entrega": "2026-01-07",
       "categoria": "eletronicos",
       "valor": "1000.00",
@@ -17,7 +17,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-03",
+      "id": "3",
       "data_entrega": "2026-01-10",
       "categoria": "alimentos",
       "valor": "1000.00",
@@ -25,7 +25,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-04",
+      "id": "4",
       "data_entrega": "2026-01-10",
       "categoria": "eletronicos",
       "valor": "15000.01",
@@ -33,7 +33,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-05",
+      "id": "5",
       "data_entrega": "2026-01-07",
       "categoria": "alimentos",
       "valor": "1000.00",
@@ -41,7 +41,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-06",
+      "id": "6",
       "data_entrega": "2026-01-08",
       "categoria": "eletronicos",
       "valor": "1000.00",
@@ -49,7 +49,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-07",
+      "id": "7",
       "data_entrega": "2026-01-10",
       "categoria": "eletronicos",
       "valor": "2500.00",
@@ -57,7 +57,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-08",
+      "id": "8",
       "data_entrega": "2026-01-10",
       "categoria": "eletronicos",
       "valor": "2500.01",
@@ -65,7 +65,7 @@
       "data_solicitacao": "2026-01-15"
     },
     {
-      "id": "PED-Q1-09",
+      "id": "9",
       "data_entrega": "2026-01-10",
       "categoria": "eletronicos",
       "valor": "1000.00",
