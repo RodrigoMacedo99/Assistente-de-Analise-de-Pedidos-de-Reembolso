@@ -33,9 +33,9 @@ def _reembolso(pedido_id: str) -> dict[str, Any]:
 
 def test_consulta_pedido_existente_devolve_os_dados() -> None:
     client = _cliente()
-    esperado = _pedidos_fixos()["PED-Q1-01"]
+    esperado = _pedidos_fixos()["1"]
 
-    resposta = client.get("/pedidos/PED-Q1-01")
+    resposta = client.get("/pedidos/1")
 
     assert resposta.status_code == 200
     assert resposta.json() == esperado
@@ -49,7 +49,7 @@ def test_consulta_pedido_inexistente_devolve_404_claro() -> None:
 
 
 def test_registra_reembolso_e_devolve_201() -> None:
-    payload = _reembolso("PED-Q1-01")
+    payload = _reembolso("1")
 
     resposta = _cliente().post("/reembolsos", json=payload)
 
@@ -58,8 +58,8 @@ def test_registra_reembolso_e_devolve_201() -> None:
 
 
 def test_reembolso_de_pedido_ja_reembolsado_devolve_409() -> None:
-    # PED-Q1-09 tem status "reembolsado" nos dados fixos.
-    resposta = _cliente().post("/reembolsos", json=_reembolso("PED-Q1-09"))
+    # 9 tem status "reembolsado" nos dados fixos.
+    resposta = _cliente().post("/reembolsos", json=_reembolso("9"))
 
     assert resposta.status_code == 409
     assert "já foi reembolsado" in resposta.json()["detail"]
@@ -67,9 +67,9 @@ def test_reembolso_de_pedido_ja_reembolsado_devolve_409() -> None:
 
 def test_segundo_reembolso_do_mesmo_pedido_devolve_409() -> None:
     client = _cliente()
-    assert client.post("/reembolsos", json=_reembolso("PED-Q1-01")).status_code == 201
+    assert client.post("/reembolsos", json=_reembolso("1")).status_code == 201
 
-    resposta = client.post("/reembolsos", json=_reembolso("PED-Q1-01"))
+    resposta = client.post("/reembolsos", json=_reembolso("1"))
 
     assert resposta.status_code == 409
 
@@ -83,11 +83,11 @@ def test_reembolso_de_pedido_inexistente_devolve_404() -> None:
 def test_payload_invalido_devolve_422() -> None:
     client = _cliente()
     casos_invalidos: list[dict[str, Any]] = [
-        {**_reembolso("PED-Q1-01"), "resultado": "talvez"},
-        {**_reembolso("PED-Q1-01"), "valor": 1000.0},
-        {**_reembolso("PED-Q1-01"), "valor": "10.5"},
-        {**_reembolso("PED-Q1-01"), "motivos": ["motivo_inventado"]},
-        {**_reembolso("PED-Q1-01"), "campo_extra": True},
+        {**_reembolso("1"), "resultado": "talvez"},
+        {**_reembolso("1"), "valor": 1000.0},
+        {**_reembolso("1"), "valor": "10.5"},
+        {**_reembolso("1"), "motivos": ["motivo_inventado"]},
+        {**_reembolso("1"), "campo_extra": True},
     ]
 
     for payload in casos_invalidos:

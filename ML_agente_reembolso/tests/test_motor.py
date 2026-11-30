@@ -75,13 +75,13 @@ def test_justificativa_cita_cada_regra_aplicada(caso: dict[str, Any]) -> None:
 
 
 def test_mesma_entrada_gera_mesma_decisao() -> None:
-    pedido = _pedidos_por_id()["PED-Q1-05"]
+    pedido = _pedidos_por_id()["5"]
 
     assert avaliar(pedido, POLITICA) == avaliar(pedido, POLITICA)
 
 
 def test_decisao_registra_versao_da_politica_e_valor() -> None:
-    pedido = _pedidos_por_id()["PED-Q1-01"]
+    pedido = _pedidos_por_id()["1"]
 
     decisao = avaliar(pedido, POLITICA)
 
@@ -99,7 +99,7 @@ def test_mudar_prazo_no_yaml_muda_a_decisao(tmp_path: Path) -> None:
     politica_alterada_path.write_text(conteudo, encoding="utf-8")
     politica_alterada = to_politica(load_policy(politica_alterada_path))
 
-    pedido = _pedidos_por_id()["PED-Q1-02"]  # 8 dias: recusado com prazo de 7
+    pedido = _pedidos_por_id()["2"]  # 8 dias: recusado com prazo de 7
 
     assert avaliar(pedido, POLITICA).resultado is Resultado.RECUSADO
     assert avaliar(pedido, politica_alterada).resultado is Resultado.APROVADO

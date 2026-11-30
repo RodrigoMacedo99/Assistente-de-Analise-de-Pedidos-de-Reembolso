@@ -42,3 +42,31 @@ class ReembolsoIn(_Contrato):
 
 class ReembolsoOut(ReembolsoIn):
     """Reembolso registrado (RF10)."""
+
+
+ConfirmacaoTexto = Literal["somente_motor", "confirmada", "divergente"]
+
+
+class ModeloInfo(_Contrato):
+    """Opinião do modelo sobre a análise. Não grava nada."""
+
+    usado: bool
+    concorda: bool | None
+    proposta: str | None
+    detalhe: str | None
+
+
+class AnaliseOut(_Contrato):
+    """Análise de um pedido (não registra). O motor é a referência.
+
+    confirmacao: "somente_motor" (sem modelo disponível), "confirmada" (modelo
+    concorda) ou "divergente" (modelo discorda: não registrar).
+    """
+
+    pedido_id: str
+    resultado: ResultadoTexto
+    motivos: list[MotivoTexto]
+    justificativa: str
+    versao_politica: str
+    confirmacao: ConfirmacaoTexto
+    modelo: ModeloInfo

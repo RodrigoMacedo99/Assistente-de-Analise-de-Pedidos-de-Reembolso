@@ -23,7 +23,9 @@ from ml_skills_reembolso.dominio.erros import ConfiguracaoAusente, ErroModelo
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CHAVE_ENV = "GOOGLE_API_KEY"
 MODELO_ENV = "GEMINI_MODEL"
-MODELO_PADRAO = "gemini-3.5-flash"
+MODELO_PADRAO = "gemini-2.5-flash"
+TEMPO_LIMITE_MODELO = 10.0  # segundos por chamada
+TENTATIVAS_MODELO = 1
 
 
 class SaidaModelo(BaseModel):
@@ -111,5 +113,12 @@ def criar_agente_gemini(
         ambiente = os.environ
     chave = obter_chave_api(ambiente)
     nome_modelo = ambiente.get(MODELO_ENV, "").strip() or MODELO_PADRAO
-    chat = ChatGoogleGenerativeAI(model=nome_modelo, api_key=chave, temperature=0)
+    # Limite de tempo e poucas tentativas: sem isso, um 503 deixa a análise travada.
+    chat = ChatGoogleGenerativeAI(
+        model=nome_modelo,
+        api_key=chave,
+        temperature=0,
+        timeout=TEMPO_LIMITE_MODELO,
+        max_retries=TENTATIVAS_MODELO,
+    )
     return AgenteGemini(chat, skill=carregar_skill(), versao_politica=versao_politica)

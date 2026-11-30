@@ -1,0 +1,11 @@
+# Sobe só o frontend. A API roda no host, antes de subir o container:
+#   uv run reembolso-api      (em ML_agente_reembolso/)
+#   docker compose up --build (em ML_agente_reembolso/frontend/)
+# Depois, abra http://localhost:8080
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: host
+    restart: unless-stopped

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3efe5">
+<title>SENAI CIMATEC — Pedido de reembolso</title>
+<link rel="icon" href="assets/overview/assets/void-03-modular-62.aura.build/favicon.ico">
+<link rel="stylesheet" href="assets/overview/assets/void-03-modular-62.aura.build/fonts.css">
+<style>
+  :root {
+    --ink: #101010;
+    --paper: #f3efe5;
+    --card: #fbf9f3;
+    --red: #f33a2f;
+    --blue: #123fdd;
+    --acid: #d9ff00;
+    --muted: #d7d2c6;
+    --text-soft: #4a4a4a;
+    --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; }
+
+  .brand-band { position: relative; width: 100%; aspect-ratio: 960 / 220; max-height: 260px;
+    overflow: hidden; background: var(--ink); }
+  .brand-band svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .brand-band text { font-family: var(--sans); font-weight: 800; letter-spacing: -.02em; }
+  .brand-band .brand-text { font-size: 62px; }
+  .brand-band .brand-text--pad { fill: var(--paper); }
+  .brand-band .brand-text--outline { fill: none; stroke: var(--paper); stroke-width: 1.4; }
+  .brand-band .brand-tag { font-family: var(--mono); font-weight: 500; letter-spacing: .14em;
+    font-size: 13px; fill: var(--acid); text-transform: uppercase; }
+  .brand-band .brand-shapes, .brand-band .brand-text-group { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+
+  header.hero { border-bottom: 1px solid var(--ink); padding: 28px 0 20px; margin-bottom: 32px; }
+  .eyebrow { display: inline-block; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    background: var(--ink); color: var(--paper); padding: 6px 9px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); font-weight: 800; letter-spacing: -.04em; line-height: .95; }
+
+  /* Layout: duas colunas em telas largas (passos 1 e 3 à esquerda, conferência à direita) e uma coluna no celular */
+  .flow { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 20px 28px; align-items: start; }
+  .col-esq { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 20px; }
+  #passo-2 { grid-column: 2; grid-row: 1; }
+  .flow > .step, .col-esq > .step { margin-bottom: 0; }
+  .locked-note { display: none; font: 500 13px/1.5 var(--mono); color: #8a8578; margin: 0; }
+  .step.is-locked > .locked-note { display: block; }
+  .step.is-locked > :not(.step-head):not(.locked-note) { display: none !important; }
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "b" "c"; }
+    .col-esq { display: contents; }
+    #passo-1 { grid-area: a; }
+    #passo-2 { grid-area: b; grid-column: auto; grid-row: auto; }
+    #passo-3 { grid-area: c; }
+    .shell { padding: 24px 16px 56px; }
+  }
+
+  /* Passos */
+  .step { border: 1px solid var(--ink); background: var(--card); padding: 22px; }
+  .step.is-locked { opacity: .45; }
+  .step-head { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    background: var(--ink); color: var(--paper); font: 700 13px/1 var(--mono); flex-shrink: 0; }
+  .step.is-done .step-num { background: var(--blue); }
+  .step-title { font: 700 15px/1.2 var(--sans); margin: 0; }
+  .step-help { font: 400 14px/1.5 var(--sans); color: var(--text-soft); margin: 0 0 16px; }
+
+  label { display: block; font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; color: var(--text-soft); }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; }
+  input {
+    width: 100%; font: 500 15px/1.2 var(--sans); padding: 12px 14px; border: 1px solid var(--ink);
+    background: var(--paper); color: var(--ink); border-radius: 2px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  input:hover { border-color: var(--blue); }
+  input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(18, 63, 221, .18); }
+
+  button {
+    font: 700 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    padding: 14px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+    cursor: pointer; transition: background .25s ease, color .25s ease, transform .15s ease, border-color .25s ease;
+  }
+  button:hover:not(:disabled) { background: var(--red); border-color: var(--red); }
+  button:active:not(:disabled) { transform: scale(.96); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--ink); }
+  button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .status { font: 500 13px/1.4 var(--mono); color: var(--text-soft); min-height: 1.4em; margin: 12px 0 0; }
+  .status.is-error { color: var(--red); }
+  .status.is-ok { color: var(--blue); }
+  .status.is-busy { color: var(--ink); }
+
+  /* Dados do pedido */
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px 20px; margin: 0 0 20px; }
+  .facts dt { font: 500 11px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
+  .facts dd { margin: 0; font: 600 16px/1.3 var(--sans); }
+
+  /* Verificação das regras */
+  .checks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--muted); }
+  .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--muted); }
+  .check-icon { font: 700 14px/1.4 var(--mono); }
+  .checks .ok .check-icon { color: var(--blue); }
+  .checks .fail .check-icon { color: var(--red); }
+  .checks .neutral .check-icon { color: #8a8578; }
+  .checks .warn .check-icon { color: var(--ink); background: var(--acid); text-align: center; line-height: 22px; height: 22px; width: 22px; }
+  .check-title { font: 600 15px/1.35 var(--sans); }
+  .check-detail { font: 400 13px/1.45 var(--sans); color: var(--text-soft); margin-top: 2px; }
+
+  /* Resultado */
+  .verdict { margin-top: 20px; padding: 18px; background: var(--ink); color: var(--paper); }
+  .verdict-label { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .verdict-title { font: 800 26px/1.1 var(--sans); letter-spacing: -.02em; margin: 8px 0 6px; }
+  .verdict-text { font: 400 14px/1.5 var(--sans); margin: 0; color: var(--paper); }
+  .verdict.is-aprovado { border-left: 8px solid var(--blue); }
+  .verdict.is-recusado { border-left: 8px solid var(--red); }
+  .verdict.is-revisao { border-left: 8px solid var(--acid); }
+
+  .modelo-info { margin-top: 14px; font: 500 13px/1.5 var(--mono); color: var(--text-soft); }
+  .modelo-info.is-divergente { color: var(--red); }
+
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+
+  .hidden { display: none !important; }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--muted); font: 500 11px/1.4 var(--mono);
+    color: #8a8578; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+  <div class="brand-band" id="brand-band" aria-hidden="true">
+    <svg viewBox="0 0 960 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Padrão SENAI CIMATEC">
+      <defs>
+        <pattern id="brand-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.4" fill="var(--muted)" opacity=".45"></circle>
+        </pattern>
+      </defs>
+      <rect width="960" height="220" fill="var(--ink)"></rect>
+      <rect width="960" height="220" fill="url(#brand-dots)"></rect>
+      <g class="brand-shapes">
+        <circle cx="820" cy="40" r="170" fill="none" stroke="var(--red)" stroke-width="1.6" opacity=".55"></circle>
+        <circle cx="820" cy="40" r="118" fill="none" stroke="var(--acid)" stroke-width="1.2" opacity=".5"></circle>
+        <circle cx="820" cy="40" r="66" fill="none" stroke="var(--blue)" stroke-width="1" opacity=".5"></circle>
+        <line x1="-20" y1="206" x2="980" y2="30" stroke="var(--blue)" stroke-width="1" opacity=".3"></line>
+        <line x1="-20" y1="232" x2="980" y2="56" stroke="var(--blue)" stroke-width="1" opacity=".18"></line>
+      </g>
+      <g class="brand-text-group">
+        <text x="34" y="108" class="brand-text brand-text--pad">PADRÃO</text>
+        <text x="34" y="168" class="brand-text brand-text--outline">SENAI CIMATEC</text>
+      </g>
+      <text x="924" y="200" text-anchor="end" class="brand-tag">Machine Learning</text>
+    </svg>
+  </div>
+
+  <div class="shell">
+    <header class="hero">
+      <span class="eyebrow">SENAI CIMATEC - Machine Learning</span>
+      <h1>Pedido de reembolso</h1>
+    </header>
+
+    <main class="flow">
+      <div class="col-esq">
+        <!-- Passo 1: informar o pedido -->
+        <section class="step" id="passo-1">
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <h2 class="step-title">Informe o número do pedido</h2>
+          </div>
+          <form id="busca-form">
+            <div class="row">
+              <div>
+                <label for="pedido-id">Número do pedido</label>
+                <input id="pedido-id" type="text" placeholder="Ex.: 1" autocomplete="off" required>
+              </div>
+              <button id="busca-button" type="submit">Buscar pedido</button>
+            </div>
+            <p id="busca-status" class="status" role="status"></p>
+          </form>
+        </section>
+
+        <!-- Passo 3: registrar -->
+        <section class="step is-locked" id="passo-3">
+          <div class="step-head">
+            <span class="step-num">3</span>
+            <h2 class="step-title">Registre a decisão</h2>
+          </div>
+          <p class="locked-note">Disponível depois que o pedido for analisado.</p>
+          <p class="step-help">Ao confirmar, a decisão fica gravada no sistema.</p>
+          <div class="actions">
+            <button id="registrar-button" type="button" disabled>Registrar decisão</button>
+            <button id="novo-button" type="button" class="ghost hidden">Analisar outro pedido</button>
+          </div>
+          <p id="registro-status" class="status" role="status"></p>
+        </section>
+      </div>
+
+      <!-- Passo 2: conferir a análise -->
+      <section class="step is-locked" id="passo-2" aria-live="polite">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <h2 class="step-title">Confira a análise</h2>
+        </div>
+        <p class="locked-note">Busque um pedido no passo 1 para ver a análise.</p>
+        <p class="step-help">O agente verifica cada regra abaixo antes de decidir.</p>
+
+        <dl class="facts" id="dados-pedido"></dl>
+
+        <ul class="checks" id="lista-regras"></ul>
+
+        <div class="verdict" id="resultado" hidden>
+          <div class="verdict-label">Resultado da análise</div>
+          <div class="verdict-title" id="resultado-titulo"></div>
+          <p class="verdict-text" id="resultado-texto"></p>
+        </div>
+        <p id="modelo-info" class="modelo-info"></p>
+      </section>
+    </main>
+
+    <footer>SENAI CIMATEC — Machine Learning.</footer>
+  </div>
+
+<script>
+  const API_BASE = '/api';
+
+  // Textos amigáveis para cada motivo devolvido pela análise.
+  const MOTIVOS_TEXTO = {
+    duplicado: 'O pedido já foi reembolsado.',
+    prazo: 'A solicitação passou do prazo.',
+    categoria: 'A categoria não é elegível.',
+    valor: 'O valor passou do máximo reembolsável.',
+    acima_teto_aprovacao_automatica: 'O valor passou do teto de aprovação automática da categoria.',
+  };
+
+  // Regras exibidas no passo 2, na ordem em que o motor as avalia.
+  const REGRAS = [
+    { motivo: 'duplicado', titulo: 'Pedido ainda não reembolsado', ok: 'Nenhum reembolso anterior.', falha: 'Já existe um reembolso para este pedido.' },
+    { motivo: 'prazo', titulo: 'Solicitado dentro do prazo', ok: 'Dentro do prazo de solicitação.', falha: 'Solicitado depois do prazo.' },
+    { motivo: 'categoria', titulo: 'Categoria elegível', ok: 'A categoria é elegível.', falha: 'A categoria não é elegível.' },
+    { motivo: 'valor', titulo: 'Valor até o máximo reembolsável', ok: 'Dentro do valor máximo.', falha: 'Acima do valor máximo.' },
+  ];
+
+  const els = {
+    buscaForm: document.getElementById('busca-form'),
+    pedidoId: document.getElementById('pedido-id'),
+    buscaButton: document.getElementById('busca-button'),
+    buscaStatus: document.getElementById('busca-status'),
+    passo2: document.getElementById('passo-2'),
+    passo3: document.getElementById('passo-3'),
+    dados: document.getElementById('dados-pedido'),
+    regras: document.getElementById('lista-regras'),
+    resultado: document.getElementById('resultado'),
+    resultadoTitulo: document.getElementById('resultado-titulo'),
+    resultadoTexto: document.getElementById('resultado-texto'),
+    modeloInfo: document.getElementById('modelo-info'),
+    registrarButton: document.getElementById('registrar-button'),
+    novoButton: document.getElementById('novo-button'),
+    registroStatus: document.getElementById('registro-status'),
+  };
+
+  let atual = null; // { pedido, analise }
+
+  const RESULTADOS = {
+    aprovado: { titulo: 'Aprovado', texto: 'Todas as regras foram atendidas. O reembolso pode ser pago.', classe: 'is-aprovado' },
+    recusado: { titulo: 'Recusado', texto: 'Uma ou mais regras não foram atendidas.', classe: 'is-recusado' },
+    revisao_humana: { titulo: 'Revisão humana', texto: 'O pedido cumpre as regras, mas o valor passa do teto automático. Uma pessoa vai analisar.', classe: 'is-revisao' },
+  };
+
+  function setStatus(el, texto, tipo = '') {
+    el.textContent = texto;
+    el.classList.toggle('is-error', tipo === 'error');
+    el.classList.toggle('is-ok', tipo === 'ok');
+    el.classList.toggle('is-busy', tipo === 'busy');
+  }
+
+  function formatarDinheiro(valor) {
+    return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function formatarData(iso) {
+    const [ano, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
+  function renderizarDados(pedido) {
+    els.dados.innerHTML = '';
+    const itens = [
+      ['Pedido', pedido.id],
+      ['Categoria', pedido.categoria],
+      ['Valor', formatarDinheiro(pedido.valor)],
+      ['Entrega', formatarData(pedido.data_entrega)],
+      ['Solicitação', formatarData(pedido.data_solicitacao)],
+    ];
+    for (const [rotulo, valor] of itens) {
+      const div = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = rotulo;
+      const dd = document.createElement('dd');
+      dd.textContent = valor;
+      div.appendChild(dt);
+      div.appendChild(dd);
+      els.dados.appendChild(div);
+    }
+  }
+
+  // As regras vêm da análise: aqui só se mostra o que ela decidiu.
+  function renderizarRegras(analise) {
+    els.regras.innerHTML = '';
+    const motivos = new Set(analise.motivos);
+    const recusado = analise.resultado === 'recusado';
+
+    const linhas = REGRAS.map((r) => ({
+      classe: motivos.has(r.motivo) ? 'fail' : 'ok',
+      icone: motivos.has(r.motivo) ? '✗' : '✓',
+      titulo: r.titulo,
+      detalhe: motivos.has(r.motivo) ? r.falha : r.ok,
+    }));
+
+    // Teto: só é avaliado quando o pedido não foi recusado.
+    if (motivos.has('acima_teto_aprovacao_automatica')) {
+      linhas.push({ classe: 'warn', icone: '!', titulo: 'Dentro do teto automático', detalhe: 'Acima do teto: vai para revisão humana.' });
+    } else if (recusado) {
+      linhas.push({ classe: 'neutral', icone: '–', titulo: 'Teto automático', detalhe: 'Não avaliado, pois o pedido foi recusado.' });
+    } else {
+      linhas.push({ classe: 'ok', icone: '✓', titulo: 'Dentro do teto automático', detalhe: 'Abaixo do teto da categoria.' });
+    }
+
+    for (const linha of linhas) {
+      const li = document.createElement('li');
+      li.className = linha.classe;
+      const icone = document.createElement('span');
+      icone.className = 'check-icon';
+      icone.textContent = linha.icone;
+      const corpo = document.createElement('div');
+      const titulo = document.createElement('div');
+      titulo.className = 'check-title';
+      titulo.textContent = linha.titulo;
+      const detalhe = document.createElement('div');
+      detalhe.className = 'check-detail';
+      detalhe.textContent = linha.detalhe;
+      corpo.appendChild(titulo);
+      corpo.appendChild(detalhe);
+      li.appendChild(icone);
+      li.appendChild(corpo);
+      els.regras.appendChild(li);
+    }
+  }
+
+  function renderizarResultado(analise) {
+    const info = RESULTADOS[analise.resultado];
+    els.resultado.className = `verdict ${info.classe}`;
+    els.resultado.hidden = false;
+    els.resultadoTitulo.textContent = info.titulo;
+    const explicacoes = analise.resultado === 'revisao_humana'
+      ? []
+      : analise.motivos.map((m) => MOTIVOS_TEXTO[m]).filter(Boolean);
+    els.resultadoTexto.textContent = explicacoes.length
+      ? `${info.texto} ${explicacoes.join(' ')}`
+      : info.texto;
+  }
+
+  // Diz de onde veio a análise e se o modelo confirmou a decisão.
+  function renderizarModelo(analise) {
+    const m = analise.modelo;
+    els.modeloInfo.classList.remove('is-divergente');
+    if (analise.confirmacao === 'confirmada') {
+      els.modeloInfo.textContent = 'Análise confirmada: o modelo concorda com o motor de regras.';
+    } else if (analise.confirmacao === 'divergente') {
+      els.modeloInfo.classList.add('is-divergente');
+      els.modeloInfo.textContent = `O modelo discordou (propôs ${m.proposta}). Nada será registrado até a análise ser revisada.`;
+    } else {
+      els.modeloInfo.textContent = `Análise feita só com o motor de regras. ${m.detalhe ?? ''}`.trim();
+    }
+  }
+
+  function ativarPasso(passo, ativo) {
+    passo.classList.toggle('is-locked', !ativo);
+  }
+
+  function limparPassos() {
+    els.dados.innerHTML = '';
+    els.regras.innerHTML = '';
+    els.resultado.hidden = true;
+    els.resultadoTitulo.textContent = '';
+    els.resultadoTexto.textContent = '';
+    els.modeloInfo.textContent = '';
+    ativarPasso(els.passo2, false);
+    ativarPasso(els.passo3, false);
+    els.registrarButton.disabled = true;
+    els.novoButton.classList.add('hidden');
+    setStatus(els.registroStatus, '');
+    atual = null;
+  }
+
+  function mensagemDeErro(data, status) {
+    const detail = data && data.detail;
+    if (typeof detail === 'string') return `${status}: ${detail}`;
+    if (Array.isArray(detail)) {
+      return `${status}: ` + detail.map((d) => `${(d.loc || []).slice(1).join('.')} — ${d.msg}`).join('; ');
+    }
+    return `erro ${status}`;
+  }
+
+  async function chamarApi(caminho, opcoes) {
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${caminho}`, opcoes);
+    } catch (error) {
+      throw new Error('Não foi possível falar com o sistema. Tente novamente.');
+    }
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  }
+
+  els.buscaForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const id = els.pedidoId.value.trim();
+    if (!id) return;
+
+    els.buscaButton.disabled = true;
+    limparPassos();
+    setStatus(els.buscaStatus, 'Buscando pedido...', 'busy');
+    try {
+      const pedido = await chamarApi(`/pedidos/${encodeURIComponent(id)}`);
+      if (pedido.status === 404) {
+        setStatus(els.buscaStatus, `Não encontramos o pedido "${id}". Confira o número.`, 'error');
+        return;
+      }
+      if (!pedido.ok) {
+        setStatus(els.buscaStatus, 'Não foi possível buscar o pedido agora.', 'error');
+        return;
+      }
+
+      setStatus(els.buscaStatus, 'Em análise pelo agente...', 'busy');
+      const analise = await chamarApi(`/pedidos/${encodeURIComponent(id)}/analise`, { method: 'POST' });
+      if (!analise.ok) {
+        setStatus(els.buscaStatus, 'Não foi possível analisar o pedido agora.', 'error');
+        return;
+      }
+
+      setStatus(els.buscaStatus, 'Análise concluída.', 'ok');
+      renderizarDados(pedido.data);
+      renderizarRegras(analise.data);
+      renderizarResultado(analise.data);
+      renderizarModelo(analise.data);
+      atual = { pedido: pedido.data, analise: analise.data };
+      ativarPasso(els.passo2, true);
+      ativarPasso(els.passo3, true);
+      // Com divergência do modelo, a decisão não pode ser registrada.
+      els.registrarButton.disabled = analise.data.confirmacao === 'divergente';
+    } catch (error) {
+      setStatus(els.buscaStatus, error.message, 'error');
+    } finally {
+      els.buscaButton.disabled = false;
+    }
+  });
+
+  els.registrarButton.addEventListener('click', async () => {
+    if (!atual) return;
+    const { pedido, analise } = atual;
+    const corpo = {
+      pedido_id: pedido.id,
+      resultado: analise.resultado,
+      valor: pedido.valor,
+      motivos: analise.motivos,
+      versao_politica: analise.versao_politica,
+    };
+
+    els.registrarButton.disabled = true;
+    setStatus(els.registroStatus, 'Registrando decisão...', 'busy');
+    try {
+      const { ok, status, data } = await chamarApi('/reembolsos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo),
+      });
+      if (status === 409) {
+        setStatus(els.registroStatus, 'Este pedido já tem um reembolso registrado.', 'error');
+        els.registrarButton.disabled = false;
+        return;
+      }
+      if (!ok) {
+        setStatus(els.registroStatus, mensagemDeErro(data, status), 'error');
+        els.registrarButton.disabled = false;
+        return;
+      }
+      setStatus(els.registroStatus, `Decisão registrada: ${RESULTADOS[data.resultado].titulo}.`, 'ok');
+      els.novoButton.classList.remove('hidden');
+    } catch (error) {
+      setStatus(els.registroStatus, error.message, 'error');
+      els.registrarButton.disabled = false;
+    }
+  });
+
+  els.novoButton.addEventListener('click', () => {
+    els.pedidoId.value = '';
+    limparPassos();
+    setStatus(els.buscaStatus, '');
+    els.pedidoId.focus();
+  });
+
+  // Parallax suave da faixa de marca (respeita prefers-reduced-motion).
+  (function setupBrandParallax() {
+    const band = document.getElementById('brand-band');
+    const shapes = band.querySelector('.brand-shapes');
+    const textGroup = band.querySelector('.brand-text-group');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function setParallax(px, py) {
+      textGroup.style.transform = `translate(${px * 16}px, ${py * 10}px)`;
+      shapes.style.transform = `translate(${px * -26}px, ${py * -18}px) rotate(${px * 2}deg)`;
+    }
+    band.addEventListener('pointermove', (event) => {
+      const rect = band.getBoundingClientRect();
+      setParallax(((event.clientX - rect.left) / rect.width - 0.5) * 2,
+                  ((event.clientY - rect.top) / rect.height - 0.5) * 2);
+    });
+    band.addEventListener('pointerleave', () => setParallax(0, 0));
+  })();
+</script>
+</body>
+</html>

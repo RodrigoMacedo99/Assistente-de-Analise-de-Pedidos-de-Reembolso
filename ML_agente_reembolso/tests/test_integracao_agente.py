@@ -80,4 +80,4 @@ def test_pedido_ja_reembolsado() -> None:
     # mas a API responde 409 ao registrar um pedido já reembolsado. Hoje o agente
     # propaga ReembolsoDuplicado. Decidir o comportamento antes de fechar o M4.
     with pytest.raises(ReembolsoDuplicado):
-        _agente().processar("PED-Q1-09")
+        _agente().processar("9")
