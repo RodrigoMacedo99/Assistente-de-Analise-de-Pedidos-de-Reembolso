@@ -148,3 +148,23 @@ def test_registrar_com_resposta_fora_do_contrato_levanta_resposta_invalida() -> 
 
     with pytest.raises(RespostaInvalida):
         cliente.registrar(_decisao())
+
+
+def test_buscar_com_status_inesperado_levanta_resposta_invalida() -> None:
+    # 400 não é 404 (inexistente) nem 5xx (indisponível): é fora do contrato.
+    cliente = _cliente(lambda req: httpx.Response(400, json={"detail": "x"}))
+
+    with pytest.raises(RespostaInvalida):
+        cliente.buscar("PED-1")
+
+
+def test_fechar_encerra_o_cliente_http_injetado() -> None:
+    http = httpx.Client(
+        base_url="http://api.teste",
+        transport=httpx.MockTransport(lambda req: httpx.Response(200)),
+    )
+    cliente = ClienteApiHttp("http://api.teste", cliente=http)
+
+    cliente.fechar()
+
+    assert http.is_closed

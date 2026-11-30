@@ -102,7 +102,7 @@ Qualquer erro nos passos 1 a 3 interrompe o fluxo antes do passo 4 (RNF07).
 | M2 Motor | `entidades.py`, `motor.py`, testes do gabarito. |
 | M3 API mock | `schemas.py`, `armazenamento.py`, `app.py`, testes com o cliente de teste do FastAPI. |
 | M4 Agente determinístico | `cliente_http.py`, `tradutor.py`, `agente.py`, `erros.py`. |
-| M5 Gemini + LangChain | `gemini.py`, `skill_reembolso.md` no prompt de sistema (issue #47), ferramentas sobre `ClienteApiHttp`, comparação com `Motor`. |
+| M5 Gemini + LangChain | `gemini.py`, `skill.py`, `skill_reembolso.md` no prompt de sistema, comparação com `Motor` (`DivergenciaModelo`). Ferramentas sobre `ClienteApiHttp` não foram necessárias: o pedido já vai no prompt. |
 | M6 Fechamento | Cobertura, mypy, README, roteiro. Sem componentes novos. |
 
 ## 7. Pontos em aberto
@@ -110,6 +110,7 @@ Qualquer erro nos passos 1 a 3 interrompe o fluxo antes do passo 4 (RNF07).
 - **Nomes das pastas**: o relatório fala em "domínio, agente, api, dados, testes". Os nomes acima seguem isso sem acentos, para evitar problemas de importação.
 - **`politica.yaml` atual**: o do `develop` tem a estrutura `arrependimento`/`defeito`, diferente do que o documento descreve (prazo, categorias, valor máximo, teto). Precisa ser alinhado no M1.
 - **Dependências**: o `pyproject.toml` atual inclui `torch`, `pandas`, `scikit-learn`, `matplotlib` e `seaborn`, que nenhum marco usa. Remover reduz muito o `uv sync`.
-- **Skill do agente**: o arquivo `skill_reembolso.md` ainda não existe no repositório. Ele é escrito no M5 (issue #47). Como o agente Gemini não tem skill nativa (ADR-T09), a skill é o único texto que explica ao modelo as regras e o formato de resposta, e precisa ser revisada junto com o YAML.
+- **Skill do agente**: resolvido no M5. O arquivo `skill_reembolso.md` existe e é lido por `agente/skill.py`. Ele precisa ser revisado sempre que o YAML mudar.
 - **Divergência com o Quadro 1, linha 7** ("valor exatamente igual ao máximo → aprovado"): o gabarito usa o caso `Q1-07` ("valor igual ao teto da categoria, 2500,00 → aprovado") no lugar dele. A razão é que o teto de aprovação automática por categoria (máximo 8000,00) é menor que o valor máximo reembolsável (15000,00), então um pedido de 15000,00 cairia em revisão humana, e não em aprovação. Decisão tomada: manter o caso atual e registrar a divergência. Se a regra mudar, criar um caso novo no gabarito (ex.: `Q1-11`) com o resultado escolhido.
-- **Nome da função de criação do agente LangChain**: a ADR-T11 manda conferir na documentação antes do M5.
+- **Nome da função de criação do agente LangChain**: conferido no M5 na API instalada (`langchain-google-genai` 4.5.3): `ChatGoogleGenerativeAI` com `with_structured_output`. Os ADRs não estão no repositório, então a conferência foi pela biblioteca, não pela documentação oficial da ADR-T11.
+- **Q1-09 (pedido já reembolsado)**: o gabarito pede registro de decisão `recusado/duplicado`, mas a API responde 409. Pendente de decisão. Detalhes em `docs/roteiro.md`.

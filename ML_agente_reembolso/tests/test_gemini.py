@@ -158,3 +158,18 @@ def test_obter_chave_api_falha_quando_ausente_ou_vazia() -> None:
 
 def test_obter_chave_api_devolve_a_chave_sem_espacos() -> None:
     assert obter_chave_api({"GOOGLE_API_KEY": " abc123 "}) == "abc123"
+
+
+def test_criar_agente_gemini_exige_a_chave() -> None:
+    from ml_skills_reembolso.agente.gemini import criar_agente_gemini
+
+    with pytest.raises(ConfiguracaoAusente):
+        criar_agente_gemini("0.1.0", ambiente={})
+
+
+def test_criar_agente_gemini_com_chave_devolve_agente() -> None:
+    from ml_skills_reembolso.agente.gemini import criar_agente_gemini
+
+    agente = criar_agente_gemini("0.1.0", ambiente={"GOOGLE_API_KEY": "chave-falsa"})
+
+    assert isinstance(agente, AgenteGemini)

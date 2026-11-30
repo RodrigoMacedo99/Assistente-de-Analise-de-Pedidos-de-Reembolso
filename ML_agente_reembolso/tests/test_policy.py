@@ -138,3 +138,37 @@ def test_category_auto_approval_limit_cannot_exceed_global_limit(
         load_policy(policy_path)
 
     assert "categorias.eletronicos.teto_aprovacao_automatica" in str(error.value)
+
+
+def _politica_alterada(tmp_path: Path, trocar: str, por: str) -> Path:
+    policy_path = tmp_path / "politica.yaml"
+    content = POLICY_PATH.read_text(encoding="utf-8")
+    assert trocar in content, trocar
+    policy_path.write_text(content.replace(trocar, por), encoding="utf-8")
+    return policy_path
+
+
+def test_valor_monetario_nao_numerico_tem_erro_claro(tmp_path: Path) -> None:
+    caminho = _politica_alterada(tmp_path, '"15000.00"', '"abc"')
+
+    with pytest.raises(PolicyLoadError, match="decimal válido"):
+        load_policy(caminho)
+
+
+def test_valor_monetario_nao_finito_e_recusado(tmp_path: Path) -> None:
+    caminho = _politica_alterada(tmp_path, '"15000.00"', '"NaN"')
+
+    with pytest.raises(PolicyLoadError, match="finito"):
+        load_policy(caminho)
+
+
+def test_nome_de_categoria_vazio_e_recusado(tmp_path: Path) -> None:
+    caminho = _politica_alterada(tmp_path, "  eletronicos:", '  " ":')
+
+    with pytest.raises(PolicyLoadError):
+        load_policy(caminho)
+
+
+def test_caminho_que_nao_e_arquivo_tem_erro_claro(tmp_path: Path) -> None:
+    with pytest.raises(PolicyLoadError, match="Não foi possível ler"):
+        load_policy(tmp_path)
