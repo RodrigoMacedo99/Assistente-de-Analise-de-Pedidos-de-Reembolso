@@ -43,7 +43,7 @@ A API fica em `http://127.0.0.1:8000`. A documentação interativa está em
 Consulte um pedido fixo:
 
 ```powershell
-curl http://127.0.0.1:8000/pedidos/PED-Q1-01
+curl http://127.0.0.1:8000/pedidos/1
 ```
 
 Os registros de reembolso ficam só em memória. Reiniciar a API limpa todos eles.
@@ -64,7 +64,7 @@ politica = to_politica(load_policy(Path("politica.yaml")))
 cliente = ClienteApiHttp("http://127.0.0.1:8000")
 agente = AgenteReembolso(cliente, politica)
 
-decisao = agente.processar("PED-Q1-01")
+decisao = agente.processar("1")
 print(decisao.resultado.value, [m.value for m in decisao.motivos])
 print(decisao.justificativa)
 ```
@@ -89,15 +89,15 @@ uv run pytest tests/test_motor.py tests/test_integracao_agente.py -v
 
 | Cenário | Pedido | Resultado esperado | Motivos |
 |---|---|---|---|
-| Q1-01 | PED-Q1-01 | aprovado | — |
-| Q1-02 | PED-Q1-02 | recusado | prazo |
-| Q1-03 | PED-Q1-03 | recusado | categoria |
-| Q1-04 | PED-Q1-04 | recusado | valor |
-| Q1-05 | PED-Q1-05 | recusado | prazo, categoria |
-| Q1-06 | PED-Q1-06 | aprovado | — |
-| Q1-07 | PED-Q1-07 | aprovado | — |
-| Q1-08 | PED-Q1-08 | revisao_humana | acima_teto_aprovacao_automatica |
-| Q1-09 | PED-Q1-09 | recusado | duplicado (ver pendência abaixo) |
+| Q1-01 | 1 | aprovado | — |
+| Q1-02 | 2 | recusado | prazo |
+| Q1-03 | 3 | recusado | categoria |
+| Q1-04 | 4 | recusado | valor |
+| Q1-05 | 5 | recusado | prazo, categoria |
+| Q1-06 | 6 | aprovado | — |
+| Q1-07 | 7 | aprovado | — |
+| Q1-08 | 8 | revisao_humana | acima_teto_aprovacao_automatica |
+| Q1-09 | 9 | recusado | duplicado (ver pendência abaixo) |
 | Q1-10 | PED-Q1-10-INEXISTENTE | erro: pedido inexistente | — |
 
 ## 6. Usar o Gemini como segunda opinião

@@ -50,6 +50,36 @@ Subir a API mock em `http://127.0.0.1:8000` (documentação em `/docs`):
 uv run reembolso-api
 ```
 
+Os pedidos de exemplo têm códigos numéricos, de `1` a `9`. O código `10` não existe e
+serve para testar o erro de pedido inexistente.
+
+### Frontend
+
+Interface em `frontend/` para buscar um pedido, ver a análise e registrar a decisão.
+Ela precisa da API rodando na porta 8000. Com Docker:
+
+```bash
+cd frontend
+docker compose up --build
+```
+
+Abra `http://localhost:8080`. O `docker-compose.yml` usa `network_mode: host`, então
+só funciona no Linux. No Windows ou no Mac, a API e o nginx do container não se
+enxergam por `127.0.0.1`.
+
+## Fluxo de uma solicitação
+
+1. **Buscar o pedido:** `GET /pedidos/{id}` devolve os dados do pedido.
+2. **Analisar:** `POST /pedidos/{id}/analise` roda o motor de regras e, se houver
+   `GOOGLE_API_KEY`, pede a opinião do Gemini. A análise não grava nada.
+3. **Registrar:** `POST /reembolsos` grava a decisão. A API recusa com 404 pedido
+   inexistente e com 409 pedido já reembolsado.
+
+A análise devolve `confirmacao`:
+- `confirmada`: o modelo concorda com o motor.
+- `divergente`: o modelo discorda. O registro não deve ser feito.
+- `somente_motor`: o modelo não está configurado ou não respondeu a tempo.
+
 O passo a passo completo, com o agente, está em [`docs/roteiro.md`](docs/roteiro.md).
 
 ## Testes
@@ -94,7 +124,11 @@ O agente usa o Gemini para propor a decisão. O motor continua sendo a referênc
 o modelo propõe outra coisa, `DivergenciaModelo` é levantada e nada é registrado. A
 skill do agente está em [`skill_reembolso.md`](skill_reembolso.md) e vai no prompt de
 sistema. A chave vem do `.env`, em `GOOGLE_API_KEY`. O modelo pode ser trocado em
-`GEMINI_MODEL`.
+`GEMINI_MODEL`. O padrão é `gemini-3.5-flash-lite`, que responde em cerca de 1 segundo.
+
+Cada chamada ao modelo tem limite de 10 segundos e uma tentativa (ver
+`TEMPO_LIMITE_MODELO` e `TENTATIVAS_MODELO` em `agente/gemini.py`). Se o modelo falhar
+ou demorar, a análise segue só com o motor, e a resposta informa isso em `modelo`.
 
 ## Qualidade de código
 
