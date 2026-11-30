@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar dependências (versões do uv.lock)
+        working-directory: ML_agente_reembolso
+        run: uv sync --locked
+
+      # Mesmos hooks do pre-commit: formatação, lint, mypy estrito e testes.
+      # Não chama o Gemini: não usa chave nem cota.
+      - name: Rodar pre-commit em todos os arquivos
+        run: uv run --project ML_agente_reembolso pre-commit run --all-files --show-diff-on-failure

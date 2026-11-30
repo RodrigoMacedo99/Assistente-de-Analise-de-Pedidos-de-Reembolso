@@ -1,0 +1,22 @@
+# Política de reembolso (RF12).
+# Versionada: aumente "versao" sempre que uma regra mudar.
+versao: "0.1.0"
+
+# Prazo para solicitar reembolso, em dias corridos a partir da data de entrega.
+# O último dia do prazo ainda é válido (RF04).
+prazo_dias: 7
+
+# Categorias elegíveis (RF05). Categoria que não está nesta lista é recusada.
+# teto_aprovacao_automatica: valor acima dele vai para revisão humana (RF07).
+# Valores são texto entre aspas, para não virar ponto flutuante (ADR-T05).
+categorias:
+  eletronicos:
+    teto_aprovacao_automatica: "2500.00"
+  eletrodomesticos:
+    teto_aprovacao_automatica: "5000.00"
+  moveis:
+    teto_aprovacao_automatica: "8000.00"
+
+# Valor máximo reembolsável (RF06). Acima dele a recusa é por motivo "valor".
+# Nenhum teto de categoria pode ser maior que este valor.
+valor_maximo_reembolsavel: "15000.00"

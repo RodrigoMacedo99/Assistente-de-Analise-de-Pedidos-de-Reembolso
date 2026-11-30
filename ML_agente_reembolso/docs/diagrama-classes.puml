@@ -1,0 +1,168 @@
+@startuml ReembolsoAgente
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 50
+hide empty members
+
+package "dominio" {
+  enum Resultado {
+    APROVADO
+    RECUSADO
+    REVISAO_HUMANA
+  }
+
+  enum Motivo {
+    PRAZO
+    CATEGORIA
+    VALOR
+    DUPLICADO
+  }
+
+  class Pedido <<frozen>> {
+    +id: str
+    +data_entrega: date
+    +categoria: str
+    +valor: Decimal
+    +ja_reembolsado: bool
+    +data_solicitacao: date
+  }
+
+  class Politica <<frozen>> {
+    +versao: str
+    +prazo_dias: int
+    +categorias: dict[str, Decimal]   // categoria -> teto de aprovação automática
+    +valor_maximo: Decimal
+  }
+
+  class Decisao <<frozen>> {
+    +pedido_id: str
+    +resultado: Resultado
+    +valor: Decimal
+    +motivos: tuple[Motivo, ...]
+    +versao_politica: str
+    +justificativa: str
+  }
+
+  class Motor <<module>> {
+    +avaliar(pedido: Pedido, politica: Politica): Decisao
+  }
+
+  Motor ..> Pedido
+  Motor ..> Politica
+  Motor ..> Decisao
+  Decisao --> Resultado
+  Decisao --> "0..*" Motivo
+}
+
+package "agente" {
+  interface PedidoRepositorio {
+    +buscar(pedido_id: str): Pedido
+    +registrar(decisao: Decisao): None
+  }
+
+  interface PropostaModelo {
+    +propor(pedido: Pedido): Decisao
+  }
+
+  class AgenteReembolso {
+    -repositorio: PedidoRepositorio
+    -politica: Politica
+    -modelo: PropostaModelo | None
+    +processar(pedido_id: str, hoje: date): Decisao
+  }
+
+  class AgenteGemini {
+    +propor(pedido: Pedido): Decisao
+  }
+
+  AgenteReembolso --> PedidoRepositorio
+  AgenteReembolso --> PropostaModelo
+  AgenteReembolso ..> Motor
+  AgenteGemini ..|> PropostaModelo
+  AgenteGemini ..> SkillReembolso : prompt de sistema
+}
+
+package "dados" {
+  class ClienteApiHttp {
+    -base_url: str
+    -timeout: float
+    +buscar(pedido_id: str): Pedido
+    +registrar(decisao: Decisao): None
+  }
+
+  class Tradutor <<module>> {
+    +para_pedido(dto: PedidoOut): Pedido
+    +para_dto(decisao: Decisao): ReembolsoIn
+  }
+
+  class CarregadorPolitica <<module>> {
+    +carregar_politica(caminho: Path): Politica
+  }
+
+  class SkillReembolso <<arquivo .md>> {
+    +conteudo: str   // regras em linguagem natural, exemplos, formato de resposta
+  }
+
+  ClienteApiHttp ..|> PedidoRepositorio
+  ClienteApiHttp ..> Tradutor
+  CarregadorPolitica ..> Politica
+}
+
+package "api" {
+  class Armazenamento {
+    -pedidos: dict[str, PedidoOut]
+    -reembolsos: dict[str, ReembolsoOut]
+    +buscar(pedido_id: str): PedidoOut | None
+    +registrar(dto: ReembolsoIn): ReembolsoOut
+  }
+
+  class PedidoOut <<pydantic>> {
+    +id: str
+    +data_entrega: date
+    +categoria: str
+    +valor: str   // decimal como texto
+    +status: str
+    +data_solicitacao: date
+  }
+
+  class ReembolsoIn <<pydantic>> {
+    +pedido_id: str
+    +resultado: str
+    +valor: str
+    +motivos: list[str]
+    +versao_politica: str
+  }
+
+  class ReembolsoOut <<pydantic>> {
+    +pedido_id: str
+    +resultado: str
+    +registrado_em: date
+  }
+
+  class App <<FastAPI>> {
+    +GET /pedidos/{id}: PedidoOut
+    +POST /reembolsos: ReembolsoOut
+  }
+
+  App --> Armazenamento
+  App ..> PedidoOut
+  App ..> ReembolsoIn
+  App ..> ReembolsoOut
+}
+
+ClienteApiHttp ..> PedidoOut : valida resposta
+ClienteApiHttp ..> ReembolsoOut : valida resposta
+AgenteGemini ..> PedidoRepositorio : ferramentas
+
+note right of Motor
+  Regras são funções simples dentro do módulo,
+  uma por motivo. Nenhuma classe por regra.
+end note
+
+note bottom of AgenteReembolso
+  Decisão do modelo é conferida com Motor.avaliar
+  antes de registrar. Divergência gera
+  DivergenciaModelo (falha segura).
+end note
+@enduml

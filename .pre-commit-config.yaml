@@ -1,0 +1,40 @@
+# Ganchos de pré-commit do projeto ML_agente_reembolso.
+# Fica na raiz do repositório porque o Git só executa hooks a partir dela.
+#
+# Instalação, uma vez por clone:
+#   uv run --project ML_agente_reembolso pre-commit install
+#
+# Execução manual em todos os arquivos:
+#   uv run --project ML_agente_reembolso pre-commit run --all-files
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project ML_agente_reembolso ruff format
+        language: system
+        types: [python]
+        files: ^ML_agente_reembolso/
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project ML_agente_reembolso ruff check --fix
+        language: system
+        types: [python]
+        files: ^ML_agente_reembolso/
+
+      - id: mypy
+        name: mypy (estrito)
+        entry: bash -c 'cd ML_agente_reembolso && uv run mypy'
+        language: system
+        types: [python]
+        files: ^ML_agente_reembolso/
+        pass_filenames: false
+
+      - id: pytest
+        name: pytest
+        entry: bash -c 'cd ML_agente_reembolso && uv run pytest -q'
+        language: system
+        types: [python]
+        files: ^ML_agente_reembolso/
+        pass_filenames: false
